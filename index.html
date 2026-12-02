@@ -222,6 +222,28 @@
   body.away .cele-card .love-msg{color:#1B2B40}
   body.away .cele-card .w.key.show{color:#2F6FBF}
   @media (prefers-color-scheme: dark){body.away .love.complete{background:linear-gradient(135deg,#1B2E48,#3A2A1E);color:var(--ink)}}
+  /* ===== tema cinema (sempre escuro) ===== */
+  body.cinema{--bg:#150E12;--card:#241A20;--ink:#F7EEE3;--muted:#B09FA6;--line:#3A2B33;--accent:#F0B64A;--accent-soft:#3A2A14;--ok:#C8344A;--ok-soft:#3A1A22;--paper:#1D1419;--shadow:0 8px 24px rgba(0,0,0,.5);
+    background:radial-gradient(circle at 15% 20%,rgba(240,182,74,.14) 0 2px,transparent 3px),radial-gradient(circle at 80% 46%,rgba(200,52,74,.2) 0 2px,transparent 3px),radial-gradient(circle at 42% 80%,rgba(240,182,74,.12) 0 2px,transparent 3px),var(--bg);background-size:150px 150px,190px 190px,170px 170px,auto}
+  body.cinema .hero{background:radial-gradient(120% 140% at 100% 0%,rgba(240,182,74,.55) 0%,transparent 50%),linear-gradient(135deg,#120A0E 0%,#3A1220 55%,#7A1F34 100%);box-shadow:0 14px 34px rgba(0,0,0,.55);border:2px solid #F0B64A}
+  body.cinema .hero::before{content:"🎬  🍿  🎬  🍿";position:absolute;top:9px;left:44%;font-size:12px;letter-spacing:4px;white-space:nowrap;opacity:.85;animation:twinkle 2.6s ease-in-out infinite}
+  body.cinema h1 em{color:#F0B64A}
+  body.cinema .love{border:2px dashed #F0B64A}
+  body.cinema .love::before{background:repeating-linear-gradient(transparent 0 33px,rgba(240,182,74,.08) 33px 34px)}
+  body.cinema .w.hid{background:linear-gradient(90deg,rgba(240,182,74,.16),rgba(240,182,74,.32),rgba(240,182,74,.16));background-size:200% 100%}
+  body.cinema .w.key.hid{background:linear-gradient(90deg,rgba(200,52,74,.4),rgba(200,52,74,.75),rgba(200,52,74,.4));background-size:200% 100%}
+  body.cinema .w.key.show{color:#F0B64A}
+  body.cinema .slot-h h2,body.cinema .sec-title{color:var(--accent)}
+  body.cinema .slot-h h2::after,body.cinema .sec-title::after{content:" 🎬";font-size:14px}
+  body.cinema .med{border:1.5px solid rgba(240,182,74,.35)}
+  body.cinema .med.done{border-color:transparent}
+  body.cinema .btn.primary{background:linear-gradient(135deg,#F0B64A,#C8344A);color:#150E12}
+  body.cinema .banner{display:block}
+  body.cinema .love.complete,body.cinema .cele-card{background:linear-gradient(135deg,#2A1D0C,#3A1520);color:#F7EEE3}
+  body.cinema .cele-card{border:2px solid #F0B64A}
+  body.cinema .cele-card .love-msg{color:#F7EEE3}
+  body.cinema .cele-card .w.key.show{color:#F0B64A}
+  body.cinema .cele-card small{color:#B09FA6}
   .banner{display:none;text-align:center;margin:14px 0 0;font-family:Caveat,cursive;font-size:24px;font-weight:700;color:var(--accent)}
 </style>
 </head>
@@ -386,9 +408,9 @@
   function render(){
     const day=todayDate(), s=S();
     const pr=isPrincess(), zb=isZombie(), bf=isBF(); document.body.classList.toggle('princess',pr); document.body.classList.toggle('zombie',zb); document.body.classList.toggle('bf',bf);
-    const aw=isAway(); document.body.classList.toggle('away',aw);
-    document.querySelector('.love-h').firstChild.textContent=pr?'👑 Carta real do dia ':zb?'🧟 Carta do além ':bf?'🏷️ Oferta do dia ':aw?'✈️ Carta de BH ':'💌 Carta do dia ';
-    $('banner').textContent=zb?'🧟 Hoje é Dia do Zumbi 🧠':bf?'🏷️ Black Friday de beijos 💋':aw?'✈️ Longe só no mapa 💙':'👑 Hoje o dia é todo seu, alteza 👑';
+    const aw=isAway(), cn=isCinema(); document.body.classList.toggle('away',aw); document.body.classList.toggle('cinema',cn);
+    document.querySelector('.love-h').firstChild.textContent=pr?'👑 Carta real do dia ':zb?'🧟 Carta do além ':bf?'🏷️ Oferta do dia ':aw?'✈️ Carta de BH ':cn?'🎬 Ingresso do dia ':'💌 Carta do dia ';
+    $('banner').textContent=zb?'🧟 Hoje é Dia do Zumbi 🧠':bf?'🏷️ Black Friday de beijos 💋':aw?'✈️ Longe só no mapa 💙':cn?'🎬 Hoje a noite é de IMAX 🍿':'👑 Hoje o dia é todo seu, alteza 👑';
     const hr=now().getHours();
     const cu=CUSTOM[keyOf(day)];
     const pre=itemsFor(day).items, allDone=pre.length>0&&pre.every(i=>state.log[i.key]);
@@ -404,7 +426,7 @@
     $('today').textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
     const {items,doneThisWeek}=itemsFor(day);
     const done=items.filter(i=>state.log[i.key]).length;
-    $('progTxt').textContent=done===items.length?(pr?'Tudo tomado, alteza! 👑':zb?'Tudo tomado! Cérebro salvo 🧠':bf?'Tudo tomado! Oferta liberada 💋':aw?'Tudo tomado! Orgulho daqui de BH 💙':'Tudo tomado hoje! 🎉'):done+' de '+items.length+' tomados';
+    $('progTxt').textContent=done===items.length?(pr?'Tudo tomado, alteza! 👑':zb?'Tudo tomado! Cérebro salvo 🧠':bf?'Tudo tomado! Oferta liberada 💋':aw?'Tudo tomado! Orgulho daqui de BH 💙':cn?'Tudo tomado! Pode começar o filme 🍿':'Tudo tomado hoje! 🎉'):done+' de '+items.length+' tomados';
     $('ringFg').setAttribute('stroke-dashoffset',150.8*(1-(items.length?done/items.length:1)));
     $('ringTxt').textContent=done===items.length?'✓':done+'/'+items.length; $('ringTxt').style.fontSize=done===items.length?'26px':'15px'; $('ringTxt').setAttribute('y',done===items.length?'38':'34');
 
@@ -541,8 +563,11 @@
     '2026-11-20':'Fui mordido de amor por você. Agora é minha vez de te [morder] 🧟',
     '2026-11-27':'Black Friday: beijos com 200% de [desconto]. Cada beijo que você dá, ganha 1 de volta 💋',
     '2026-11-28':'Tô em BH, mas meu coração ficou aí com [você] ✈️',
-    '2026-11-29':'Cada quilômetro longe só aumenta a minha [saudade]. Já já eu volto 💙'
+    '2026-11-29':'Cada quilômetro longe só aumenta a minha [saudade]. Já já eu volto 💙',
+    '2026-12-03':'Hoje a gente vai no IMAX, mas o verdadeiro [show] é você 🍿'
   };
+  const CINEMA_DAYS=['2026-12-03'];
+  const isCinema=()=>CINEMA_DAYS.includes(keyOf(todayDate()));
   const AWAY_DAYS=['2026-11-28','2026-11-29'];
   const isAway=()=>AWAY_DAYS.includes(keyOf(todayDate()));
   const BF_DAYS=['2026-11-27'];
@@ -552,7 +577,7 @@
   const ZOMBIE_DAYS=['2026-11-20'];
   const isZombie=()=>ZOMBIE_DAYS.includes(keyOf(todayDate()));
   // emojis que sobem na comemoração, conforme o tema do dia
-  const fxSet=()=>isPrincess()?['👑','💖','✨','🌸']:isZombie()?['🧟','🧠','💚','💜']:isBF()?['💋','🏷️','💛','🖤']:isAway()?['✈️','💙','💌','🧀']:['💗','💖','✨','💕'];
+  const fxSet=()=>isPrincess()?['👑','💖','✨','🌸']:isZombie()?['🧟','🧠','💚','💜']:isBF()?['💋','🏷️','💛','🖤']:isAway()?['✈️','💙','💌','🧀']:isCinema()?['🍿','🎬','💛','❤️']:['💗','💖','✨','💕'];
   function messageFor(day){
     const dk=keyOf(day);
     if(CUSTOM[dk]) return typeof CUSTOM[dk]==='string'?CUSTOM[dk]:CUSTOM[dk].text;
@@ -606,8 +631,8 @@
     $('toast').classList.remove('show');
     const zb=isZombie();
     const bf=isBF();
-    $('peekT').textContent=pr?'👑 Carta real do dia':zb?'🧟 Carta do além':bf?'🏷️ Oferta do dia':isAway()?'✈️ Carta de BH':'💌 Carta do dia';
-    $('peekS').textContent=(pr?'Anotado, alteza! ':zb?'Nhac! ':bf?'Vendido! ':'Anotado! ')+'Falta'+(left>1?'m ':' ')+left;
+    $('peekT').textContent=pr?'👑 Carta real do dia':zb?'🧟 Carta do além':bf?'🏷️ Oferta do dia':isAway()?'✈️ Carta de BH':isCinema()?'🎬 Ingresso do dia':'💌 Carta do dia';
+    $('peekS').textContent=(pr?'Anotado, alteza! ':zb?'Nhac! ':bf?'Vendido! ':isCinema()?'Ação! ':'Anotado! ')+'Falta'+(left>1?'m ':' ')+left;
     $('peekMsg').innerHTML=$('loveMsg').innerHTML;
     $('peek').classList.add('show'); clearTimeout(pt); pt=setTimeout(hidePeek,3600);
   }
@@ -618,8 +643,9 @@
     const zb=isZombie();
     const bf=isBF();
     const aw=isAway();
-    $('celeIcon').textContent=pr?'👑':zb?'🧟':bf?'💋':aw?'✈️':'💌';
-    $('celeT').textContent=pr?'Tudo tomado, alteza!':zb?'Tudo tomado! Cérebro salvo':bf?'Tudo tomado! Oferta liberada':aw?'Tudo tomado! Orgulho daqui de BH':'Tudo tomado hoje!';
+    const cn=isCinema();
+    $('celeIcon').textContent=pr?'👑':zb?'🧟':bf?'💋':aw?'✈️':cn?'🍿':'💌';
+    $('celeT').textContent=pr?'Tudo tomado, alteza!':zb?'Tudo tomado! Cérebro salvo':bf?'Tudo tomado! Oferta liberada':aw?'Tudo tomado! Orgulho daqui de BH':cn?'Tudo tomado! Pode começar o filme':'Tudo tomado hoje!';
     $('celeMsg').innerHTML=$('loveMsg').innerHTML;
     c.classList.add('show');
     const set=fxSet();
@@ -642,7 +668,7 @@
     else if(!justCompleted && !loveVisible()){
       const it=itemsFor(todayDate()).items; showPeek(it.filter(i=>!state.log[i.key]).length);
     }
-    else toast(isPrincess()?'Anotado, alteza! 👑':isZombie()?'Nhac! Anotado 🧟':isBF()?'Vendido! 💋':isAway()?'Anotado! 💙':'Anotado! 💚');
+    else toast(isPrincess()?'Anotado, alteza! 👑':isZombie()?'Nhac! Anotado 🧟':isBF()?'Vendido! 💋':isAway()?'Anotado! 💙':isCinema()?'Ação! Anotado 🎬':'Anotado! 💚');
   }
 
   let tt; function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1400);}
