@@ -10,9 +10,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#FFF8F3">
-<meta name="robots" content="noindex,nofollow">
-<title>Meus Remédios</title>
+<meta name="theme-color" content="#FFF8F3"><title>Meus Remédios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -254,7 +252,7 @@
     <div class="hero-top">
       <div class="who">
         <div class="greet" id="greet">Bom dia,</div>
-        <h1 id="hello"></h1>
+        <h1 id="hello"><em>Jackeline</em></h1>
         <div class="date" id="today"></div>
         <div class="prog-txt" id="progTxt">—</div>
       </div>
@@ -341,7 +339,7 @@
   const now=()=>new Date();
   const todayDate=()=>{const n=now();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 
-  const DEFAULTS={name:'',morning:'08:00',lunch:'12:30',folinBox:30,weekDay:0,weekTime:'09:00',
+  const DEFAULTS={name:'Jackeline',morning:'08:00',lunch:'12:30',folinBox:30,weekDay:0,weekTime:'09:00',
     ferroStart:'2026-11-19',ferroTime:'15:00',installed:keyOf(todayDate())};
   // ferro sempre cai na quinta: a data escolhida anda para a quinta seguinte (ou a própria, se já for quinta)
   const ferroStartDate=()=>{const d=parseKey(S().ferroStart); return addDays(d,(4-d.getDay()+7)%7);};
