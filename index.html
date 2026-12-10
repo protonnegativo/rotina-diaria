@@ -362,6 +362,9 @@
   // A cimetidina não será tomada. O 1º dia foi tomado em 01/12 às 23:00 (marcado uma vez só, em aparelhos já instalados).
   const TR_START='2026-12-01', TR_DAYS=7, TR_TIME='23:00';
   if(!state.settings.treatFix1){ ['iver','fexo','perme'].forEach(id=>{ state.log[id+'|'+TR_START]=TR_TIME; }); state.settings.treatFix1=1; save(); }
+  // Remédio do Pipoca: 3 doses, 35 dias entre elas. A 1ª foi em 01/12/2026, junto com a ivermectina.
+  const PIP=['2026-12-01','2027-01-05','2027-02-09'], PIP_TIME='09:00';
+  if(!state.settings.pipFix1){ state.log['pipoca|'+PIP[0]]='23:00'; state.settings.pipFix1=1; save(); }
 
   // ---------- medicine logic ----------
   const S=()=>state.settings;
@@ -409,11 +412,17 @@
     const ivIt={id:'iver',key:ik,icon:'💊',name:'Ivermectina 6mg',dose:'3 comprimidos juntos, de uma vez (2ª dose)',time:TR_TIME};
     if(keyOf(iv2)===dk) items.push(ivIt);
     else if(day>iv2 && !state.log[ik]) items.push({...ivIt,tag:lateTag(iv2)});
+    PIP.forEach((ds,i)=>{
+      if(i===0) return;
+      const d=parseKey(ds), k='pipoca|'+ds, it={id:'pipoca',key:k,icon:'🍿',name:'Remédio do Pipoca',dose:'Dose '+(i+1)+' de '+PIP.length,time:PIP_TIME};
+      if(keyOf(d)===dk) items.push(it);
+      else if(day>d && !state.log[k]) items.push({...it,tag:lateTag(d)});
+    });
     items.sort((a,b)=>a.time.localeCompare(b.time));
     return {items,doneThisWeek};
   }
 
-  const TINT={sertralina:'#3B82C4',multi:'#8B5CF6',folin:'#2E9E6A',neob:'#F28C38',d3:'#E8B020',ferro:'#D94A5A',fexo:'#2BA7B5',perme:'#C9A227',iver:'#8A6FD1'};
+  const TINT={sertralina:'#3B82C4',multi:'#8B5CF6',folin:'#2E9E6A',neob:'#F28C38',d3:'#E8B020',ferro:'#D94A5A',fexo:'#2BA7B5',perme:'#C9A227',iver:'#8A6FD1',pipoca:'#E58A3C'};
   let lastNameRev=null;
   // ---------- render ----------
   const $=id=>document.getElementById(id);
@@ -498,6 +507,8 @@
     rows.push(['Fexofenadina/Bilastina', f7>=TR_DAYS?'concluído 🎉':f7+'/'+TR_DAYS+' tomados']);
     rows.push(['Permetrina', p7>=TR_DAYS?'concluído 🎉':p7+'/'+TR_DAYS+' noites']);
     rows.push(['Ivermectina', state.log['iver|'+keyOf(i2)]?'2ª dose tomada ✓':'1ª tomada · 2ª em '+fmtShort(i2)]);
+    const pTaken=PIP.filter(d=>state.log['pipoca|'+d]).length, pNext=PIP.find(d=>!state.log['pipoca|'+d]);
+    rows.push(['Remédio do Pipoca', pNext?pTaken+'/'+PIP.length+' tomadas · próx. '+fmtShort(parseKey(pNext)):'concluído 🎉']);
     $('upcoming').innerHTML=rows.map(r=>'<div class="row">'+r[0]+'<small>'+r[1]+'</small></div>').join('');
   }
 
@@ -731,6 +742,7 @@
     });
     const riv=addDays(r0,7);
     if(day<=riv && !state.log['iver|'+keyOf(riv)]) out.push(ev('iver','💊 Ivermectina 6mg (2ª dose)',riv,TR_TIME,'FREQ=DAILY;COUNT=1','3 comprimidos juntos · de uma vez'));
+    PIP.forEach((ds,i)=>{ const d=parseKey(ds); if(i>0 && d>=day && !state.log['pipoca|'+ds]) out.push(ev('pipoca'+i,'🍿 Remédio do Pipoca',d,PIP_TIME,'FREQ=DAILY;COUNT=1','Dose '+(i+1)+' de '+PIP.length)); });
     out.push('END:VCALENDAR');
     return out.join('\r\n');
   }
