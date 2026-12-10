@@ -243,6 +243,27 @@
   body.cinema .cele-card .love-msg{color:#F7EEE3}
   body.cinema .cele-card .w.key.show{color:#F0B64A}
   body.cinema .cele-card small{color:#B09FA6}
+  /* ===== tema "amo você" ===== */
+  body.amo{--bg:#FFF0F3;--accent:#D6204F;--accent-soft:#FFDCE5;--ok:#D6204F;--ok-soft:#FFE3EA;--paper:#FFF9FA;--line:#F8D3DC;
+    background:radial-gradient(circle at 14% 22%,rgba(214,32,79,.16) 0 3px,transparent 4px),radial-gradient(circle at 80% 46%,rgba(255,138,168,.3) 0 3px,transparent 4px),radial-gradient(circle at 42% 80%,rgba(214,32,79,.12) 0 2px,transparent 3px),var(--bg);background-size:150px 150px,190px 190px,170px 170px,auto}
+  @media (prefers-color-scheme: dark){body.amo{--bg:#1F0F15;--card:#2C1820;--ink:#FFEFF3;--muted:#C2A0AB;--accent:#FF7C9C;--accent-soft:#40202B;--ok:#FF7C9C;--ok-soft:#40202B;--paper:#2A1720;--line:#472A35}}
+  body.amo .hero{background:radial-gradient(120% 140% at 100% 0%,#FFB3C6 0%,transparent 52%),linear-gradient(135deg,#B3123F 0%,#E0305F 55%,#FF7A99 100%);box-shadow:0 14px 34px rgba(179,18,63,.35);border:2px solid rgba(255,205,218,.75)}
+  body.amo .hero::before{content:"💗  💕  💗  💕  💗";position:absolute;top:9px;left:40%;font-size:12px;letter-spacing:4px;white-space:nowrap;opacity:.85;animation:twinkle 2.2s ease-in-out infinite}
+  body.amo h1 em{color:#FFE3EA}
+  body.amo .love{border:2px solid #FF9CB5}
+  body.amo .love::before{background:repeating-linear-gradient(transparent 0 33px,rgba(214,32,79,.08) 33px 34px)}
+  body.amo .w.key.hid{background:linear-gradient(90deg,rgba(214,32,79,.35),rgba(214,32,79,.65),rgba(214,32,79,.35));background-size:200% 100%}
+  body.amo .slot-h h2,body.amo .sec-title{color:var(--accent)}
+  body.amo .slot-h h2::after,body.amo .sec-title::after{content:" 💗";font-size:14px}
+  body.amo .med{border:1.5px solid rgba(255,156,181,.45)}
+  body.amo .med.done{border-color:transparent}
+  body.amo .btn.primary{background:linear-gradient(135deg,#D6204F,#FF7A99)}
+  body.amo .banner{display:block}
+  body.amo .love.complete,body.amo .cele-card{background:linear-gradient(135deg,#FFE0E8,#FFF0D9);color:#3A1A24}
+  body.amo .cele-card{border:2px solid #FF9CB5}
+  body.amo .cele-card .love-msg{color:#3A1A24}
+  body.amo .cele-card .w.key.show{color:#D6204F}
+  @media (prefers-color-scheme: dark){body.amo .love.complete{background:linear-gradient(135deg,#4A1E2D,#3D2A1E);color:var(--ink)}}
   .banner{display:none;text-align:center;margin:14px 0 0;font-family:Caveat,cursive;font-size:24px;font-weight:700;color:var(--accent)}
 </style>
 </head>
@@ -364,6 +385,7 @@
   if(!state.settings.treatFix1){ ['iver','fexo','perme'].forEach(id=>{ state.log[id+'|'+TR_START]=TR_TIME; }); state.settings.treatFix1=1; save(); }
   // Remédio do Pipoca: 3 doses, 35 dias entre elas. A 1ª foi em 01/12/2026, junto com a ivermectina.
   const PIP=['2026-12-01','2027-01-05','2027-02-09'], PIP_TIME='09:00';
+  const FERRO_ADIADO='2026-12-11'; // a dose de ferro pendente fica para sexta, 11/12
   if(!state.settings.pipFix1){ state.log['pipoca|'+PIP[0]]='23:00'; state.settings.pipFix1=1; save(); }
 
   // ---------- medicine logic ----------
@@ -399,7 +421,12 @@
       const dd=addDays(fs,7*idx), k='ferro|'+keyOf(dd), taken=state.log[k];
       const it={id:'ferro',key:k,icon:'🩸',name:'Ferro',dose:'Dose '+(idx+1)+' de 3',time:s.ferroTime};
       if(keyOf(dd)===dk) items.push(it);
-      else if(!taken) items.push({...it,tag:lateTag(dd)});
+      else if(!taken){
+        // dose adiada: some da lista até o dia combinado e aparece nele como "Adiado de quinta"
+        if(day<parseKey(FERRO_ADIADO)) {}
+        else if(keyOf(day)===FERRO_ADIADO) items.push({...it,tag:{cls:'info',txt:'Adiado de quinta'}});
+        else items.push({...it,tag:lateTag(dd)});
+      }
       else if(isToday) doneThisWeek.push('Ferro (dose '+(idx+1)+')');
     }
     // receita de 01/12/2026
@@ -431,9 +458,9 @@
   function render(){
     const day=todayDate(), s=S();
     const pr=isPrincess(), zb=isZombie(), bf=isBF(); document.body.classList.toggle('princess',pr); document.body.classList.toggle('zombie',zb); document.body.classList.toggle('bf',bf);
-    const aw=isAway(), cn=isCinema(); document.body.classList.toggle('away',aw); document.body.classList.toggle('cinema',cn);
-    document.querySelector('.love-h').firstChild.textContent=pr?'👑 Carta real do dia ':zb?'🧟 Carta do além ':bf?'🏷️ Oferta do dia ':aw?'✈️ Carta de BH ':cn?'🎬 Ingresso do dia ':'💌 Carta do dia ';
-    $('banner').textContent=zb?'🧟 Hoje é Dia do Zumbi 🧠':bf?'🏷️ Black Friday de beijos 💋':aw?'✈️ Longe só no mapa 💙':cn?'🎬 Hoje a noite é de IMAX 🍿':'👑 Hoje o dia é todo seu, alteza 👑';
+    const aw=isAway(), cn=isCinema(), lv=isLove(); document.body.classList.toggle('away',aw); document.body.classList.toggle('cinema',cn); document.body.classList.toggle('amo',lv);
+    document.querySelector('.love-h').firstChild.textContent=pr?'👑 Carta real do dia ':zb?'🧟 Carta do além ':bf?'🏷️ Oferta do dia ':aw?'✈️ Carta de BH ':cn?'🎬 Ingresso do dia ':lv?'💗 Recado do dia ':'💌 Carta do dia ';
+    $('banner').textContent=zb?'🧟 Hoje é Dia do Zumbi 🧠':bf?'🏷️ Black Friday de beijos 💋':aw?'✈️ Longe só no mapa 💙':cn?'🎬 Hoje a noite é de IMAX 🍿':lv?'💗 Hoje o recado é um só 💗':'👑 Hoje o dia é todo seu, alteza 👑';
     const hr=now().getHours();
     const cu=CUSTOM[keyOf(day)];
     const pre=itemsFor(day).items, allDone=pre.length>0&&pre.every(i=>state.log[i.key]);
@@ -449,7 +476,7 @@
     $('today').textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
     const {items,doneThisWeek}=itemsFor(day);
     const done=items.filter(i=>state.log[i.key]).length;
-    $('progTxt').textContent=done===items.length?(pr?'Tudo tomado, alteza! 👑':zb?'Tudo tomado! Cérebro salvo 🧠':bf?'Tudo tomado! Oferta liberada 💋':aw?'Tudo tomado! Orgulho daqui de BH 💙':cn?'Tudo tomado! Pode começar o filme 🍿':'Tudo tomado hoje! 🎉'):done+' de '+items.length+' tomados';
+    $('progTxt').textContent=done===items.length?(pr?'Tudo tomado, alteza! 👑':zb?'Tudo tomado! Cérebro salvo 🧠':bf?'Tudo tomado! Oferta liberada 💋':aw?'Tudo tomado! Orgulho daqui de BH 💙':cn?'Tudo tomado! Pode começar o filme 🍿':lv?'Tudo tomado! Amo você 💗':'Tudo tomado hoje! 🎉'):done+' de '+items.length+' tomados';
     $('ringFg').setAttribute('stroke-dashoffset',150.8*(1-(items.length?done/items.length:1)));
     $('ringTxt').textContent=done===items.length?'✓':done+'/'+items.length; $('ringTxt').style.fontSize=done===items.length?'26px':'15px'; $('ringTxt').setAttribute('y',done===items.length?'38':'34');
 
@@ -596,10 +623,13 @@
     '2026-11-29':'Cada quilômetro longe só aumenta a minha [saudade]. Já já eu volto 💙',
     '2026-12-03':'Hoje a gente vai no IMAX, mas o verdadeiro [show] é você 🍿',
     '2026-12-04':'Hoje é só um lembrete: eu me preocupo com [você].',
-    '2026-12-05':'Tomar tudo hoje já é um passo. Fico [feliz] por você.'
+    '2026-12-05':'Tomar tudo hoje já é um passo. Fico [feliz] por você.',
+    '2026-12-10':'Hoje o recado é curtinho: eu [amo] você 💗'
   };
   const CINEMA_DAYS=['2026-12-03'];
   const isCinema=()=>CINEMA_DAYS.includes(keyOf(todayDate()));
+  const LOVE_DAYS=['2026-12-10'];
+  const isLove=()=>LOVE_DAYS.includes(keyOf(todayDate()));
   const AWAY_DAYS=['2026-11-28','2026-11-29'];
   const isAway=()=>AWAY_DAYS.includes(keyOf(todayDate()));
   const BF_DAYS=['2026-11-27'];
@@ -609,7 +639,7 @@
   const ZOMBIE_DAYS=['2026-11-20'];
   const isZombie=()=>ZOMBIE_DAYS.includes(keyOf(todayDate()));
   // emojis que sobem na comemoração, conforme o tema do dia
-  const fxSet=()=>isPrincess()?['👑','💖','✨','🌸']:isZombie()?['🧟','🧠','💚','💜']:isBF()?['💋','🏷️','💛','🖤']:isAway()?['✈️','💙','💌','🧀']:isCinema()?['🍿','🎬','💛','❤️']:['💗','💖','✨','💕'];
+  const fxSet=()=>isPrincess()?['👑','💖','✨','🌸']:isZombie()?['🧟','🧠','💚','💜']:isBF()?['💋','🏷️','💛','🖤']:isAway()?['✈️','💙','💌','🧀']:isCinema()?['🍿','🎬','💛','❤️']:isLove()?['💗','❤️','💖','💕']:['💗','💖','✨','💕'];
   function messageFor(day){
     const dk=keyOf(day);
     if(CUSTOM[dk]) return typeof CUSTOM[dk]==='string'?CUSTOM[dk]:CUSTOM[dk].text;
@@ -663,8 +693,8 @@
     $('toast').classList.remove('show');
     const zb=isZombie();
     const bf=isBF();
-    $('peekT').textContent=pr?'👑 Carta real do dia':zb?'🧟 Carta do além':bf?'🏷️ Oferta do dia':isAway()?'✈️ Carta de BH':isCinema()?'🎬 Ingresso do dia':'💌 Carta do dia';
-    $('peekS').textContent=(pr?'Anotado, alteza! ':zb?'Nhac! ':bf?'Vendido! ':isCinema()?'Ação! ':'Anotado! ')+'Falta'+(left>1?'m ':' ')+left;
+    $('peekT').textContent=pr?'👑 Carta real do dia':zb?'🧟 Carta do além':bf?'🏷️ Oferta do dia':isAway()?'✈️ Carta de BH':isCinema()?'🎬 Ingresso do dia':isLove()?'💗 Recado do dia':'💌 Carta do dia';
+    $('peekS').textContent=(pr?'Anotado, alteza! ':zb?'Nhac! ':bf?'Vendido! ':isCinema()?'Ação! ':isLove()?'Anotado, amor! ':'Anotado! ')+'Falta'+(left>1?'m ':' ')+left;
     $('peekMsg').innerHTML=$('loveMsg').innerHTML;
     $('peek').classList.add('show'); clearTimeout(pt); pt=setTimeout(hidePeek,3600);
   }
@@ -675,9 +705,9 @@
     const zb=isZombie();
     const bf=isBF();
     const aw=isAway();
-    const cn=isCinema();
-    $('celeIcon').textContent=pr?'👑':zb?'🧟':bf?'💋':aw?'✈️':cn?'🍿':'💌';
-    $('celeT').textContent=pr?'Tudo tomado, alteza!':zb?'Tudo tomado! Cérebro salvo':bf?'Tudo tomado! Oferta liberada':aw?'Tudo tomado! Orgulho daqui de BH':cn?'Tudo tomado! Pode começar o filme':'Tudo tomado hoje!';
+    const cn=isCinema(), lv=isLove();
+    $('celeIcon').textContent=pr?'👑':zb?'🧟':bf?'💋':aw?'✈️':cn?'🍿':lv?'💗':'💌';
+    $('celeT').textContent=pr?'Tudo tomado, alteza!':zb?'Tudo tomado! Cérebro salvo':bf?'Tudo tomado! Oferta liberada':aw?'Tudo tomado! Orgulho daqui de BH':cn?'Tudo tomado! Pode começar o filme':lv?'Tudo tomado! Amo você':'Tudo tomado hoje!';
     $('celeMsg').innerHTML=$('loveMsg').innerHTML;
     c.classList.add('show');
     const set=fxSet();
@@ -700,7 +730,7 @@
     else if(!justCompleted && !loveVisible()){
       const it=itemsFor(todayDate()).items; showPeek(it.filter(i=>!state.log[i.key]).length);
     }
-    else toast(isPrincess()?'Anotado, alteza! 👑':isZombie()?'Nhac! Anotado 🧟':isBF()?'Vendido! 💋':isAway()?'Anotado! 💙':isCinema()?'Ação! Anotado 🎬':'Anotado! 💚');
+    else toast(isPrincess()?'Anotado, alteza! 👑':isZombie()?'Nhac! Anotado 🧟':isBF()?'Vendido! 💋':isAway()?'Anotado! 💙':isCinema()?'Ação! Anotado 🎬':isLove()?'Anotado, amor! 💗':'Anotado! 💚');
   }
 
   let tt; function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1400);}
